@@ -1,4 +1,8 @@
-/target
+/target/debug/
+/target/tmp/
+/target/release/build/
+/target/release/examples/
+/target/release/incremental/
 .env
 /secrets
 /uploads

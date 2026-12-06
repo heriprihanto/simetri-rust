@@ -1,0 +1,22 @@
+[Unit]
+Description=SIMETRI Rust Axum
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=simetri
+Group=simetri
+WorkingDirectory=/opt/simetri-rust
+EnvironmentFile=/opt/simetri-rust/.env
+ExecStart=/opt/simetri-rust/target/release/simetri-rust
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/simetri-rust
+
+[Install]
+WantedBy=multi-user.target

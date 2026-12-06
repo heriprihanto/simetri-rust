@@ -1,0 +1,373 @@
+{
+  "KATEGORI_AGENDA": [
+    "Rapat",
+    "Undangan",
+    "Kunjungan",
+    "Lainnya"
+  ],
+  "WARNA_KATEGORI_AGENDA": {
+    "Rapat": {
+      "bg": "bg-indigo-50 dark:bg-indigo-500/15",
+      "text": "text-indigo-700 dark:text-indigo-300",
+      "border": "border-indigo-200 dark:border-indigo-500/30",
+      "dot": "bg-indigo-500",
+      "grad": "from-indigo-500 to-violet-600"
+    },
+    "Undangan": {
+      "bg": "bg-emerald-50 dark:bg-emerald-500/15",
+      "text": "text-emerald-700 dark:text-emerald-300",
+      "border": "border-emerald-200 dark:border-emerald-500/30",
+      "dot": "bg-emerald-500",
+      "grad": "from-emerald-500 to-teal-600"
+    },
+    "Kunjungan": {
+      "bg": "bg-amber-50 dark:bg-amber-500/15",
+      "text": "text-amber-700 dark:text-amber-300",
+      "border": "border-amber-200 dark:border-amber-500/30",
+      "dot": "bg-amber-500",
+      "grad": "from-amber-500 to-orange-600"
+    },
+    "Lainnya": {
+      "bg": "bg-slate-100 dark:bg-slate-700",
+      "text": "text-slate-700 dark:text-slate-200",
+      "border": "border-slate-200 dark:border-slate-600",
+      "dot": "bg-slate-400",
+      "grad": "from-slate-500 to-slate-600"
+    }
+  },
+  "JENIS_SURAT": [
+    "Surat Masuk",
+    "Surat Keluar",
+    "Surat Keputusan",
+    "Peraturan",
+    "Dokumen",
+    "Materi Paparan",
+    "Dokumen Lainnya"
+  ],
+  "WARNA_JENIS_SURAT": {
+    "Surat Masuk": {
+      "bg": "bg-emerald-50 dark:bg-emerald-500/15",
+      "text": "text-emerald-700 dark:text-emerald-300",
+      "border": "border-emerald-200 dark:border-emerald-500/30",
+      "dot": "bg-emerald-500"
+    },
+    "Surat Keluar": {
+      "bg": "bg-amber-50 dark:bg-amber-500/15",
+      "text": "text-amber-700 dark:text-amber-300",
+      "border": "border-amber-200 dark:border-amber-500/30",
+      "dot": "bg-amber-500"
+    },
+    "Surat Keputusan": {
+      "bg": "bg-violet-50 dark:bg-violet-500/15",
+      "text": "text-violet-700 dark:text-violet-300",
+      "border": "border-violet-200 dark:border-violet-500/30",
+      "dot": "bg-violet-500"
+    },
+    "Peraturan": {
+      "bg": "bg-rose-50 dark:bg-rose-500/15",
+      "text": "text-rose-700 dark:text-rose-300",
+      "border": "border-rose-200 dark:border-rose-500/30",
+      "dot": "bg-rose-500"
+    },
+    "Dokumen": {
+      "bg": "bg-sky-50 dark:bg-sky-500/15",
+      "text": "text-sky-700 dark:text-sky-300",
+      "border": "border-sky-200 dark:border-sky-500/30",
+      "dot": "bg-sky-500"
+    },
+    "Materi Paparan": {
+      "bg": "bg-fuchsia-50 dark:bg-fuchsia-500/15",
+      "text": "text-fuchsia-700 dark:text-fuchsia-300",
+      "border": "border-fuchsia-200 dark:border-fuchsia-500/30",
+      "dot": "bg-fuchsia-500"
+    },
+    "Dokumen Lainnya": {
+      "bg": "bg-slate-100 dark:bg-slate-700",
+      "text": "text-slate-700 dark:text-slate-200",
+      "border": "border-slate-200 dark:border-slate-600",
+      "dot": "bg-slate-400"
+    }
+  },
+  "JENIS_DOKUMEN": [
+    "RPJPD",
+    "RPJMD",
+    "RKPD",
+    "Perubahan RKPD",
+    "Renstra",
+    "Renja"
+  ],
+  "MASTER_BIDANG_DATA": [
+    {
+      "kode": "SEKRETARIAT",
+      "nama": "Sekretariat",
+      "deskripsi": "Sekretariat Bappeda Kota Tegal"
+    },
+    {
+      "kode": "PPEP",
+      "nama": "Bidang PPEP",
+      "deskripsi": "Perencanaan, Pengendalian dan Evaluasi Pembangunan"
+    },
+    {
+      "kode": "PPM",
+      "nama": "Bidang PPM",
+      "deskripsi": "Pemerintahan dan Pembangunan Manusia"
+    },
+    {
+      "kode": "INFRA_WIL",
+      "nama": "Bidang Infrastruktur & Kewilayahan",
+      "deskripsi": "Infrastruktur dan Kewilayahan"
+    },
+    {
+      "kode": "EKONOMI_SDA",
+      "nama": "Bidang Perekonomian & SDA",
+      "deskripsi": "Perekonomian dan Sumber Daya Alam"
+    }
+  ],
+  "MASTER_JENIS_KEJADIAN_DATA": [
+    {
+      "nama": "Forum Konsultasi Publik",
+      "kategori": "Konsultasi Publik",
+      "warna_badge": "blue",
+      "urutan": 1
+    },
+    {
+      "nama": "Musrenbang",
+      "kategori": "Musrenbang",
+      "warna_badge": "purple",
+      "urutan": 2
+    },
+    {
+      "nama": "Forum Perangkat Daerah",
+      "kategori": "Forum PD",
+      "warna_badge": "indigo",
+      "urutan": 3
+    },
+    {
+      "nama": "Desk Bappeda",
+      "kategori": "Desk",
+      "warna_badge": "cyan",
+      "urutan": 4
+    },
+    {
+      "nama": "Rapat TAPD",
+      "kategori": "Rapat",
+      "warna_badge": "amber",
+      "urutan": 5
+    },
+    {
+      "nama": "Rakor Teknis Pembangunan Antar OPD dan OPD-Lintas Sektoral",
+      "kategori": "Rakor",
+      "warna_badge": "teal",
+      "urutan": 6
+    },
+    {
+      "nama": "Rapat / Konsultasi DPRD",
+      "kategori": "DPRD",
+      "warna_badge": "orange",
+      "urutan": 7
+    },
+    {
+      "nama": "Pokir (Pokok Pikiran DPRD)",
+      "kategori": "DPRD",
+      "warna_badge": "rose",
+      "urutan": 8
+    },
+    {
+      "nama": "Asistensi",
+      "kategori": "Asistensi",
+      "warna_badge": "emerald",
+      "urutan": 9
+    },
+    {
+      "nama": "Verifikasi",
+      "kategori": "Verifikasi",
+      "warna_badge": "lime",
+      "urutan": 10
+    },
+    {
+      "nama": "Evaluasi",
+      "kategori": "Evaluasi",
+      "warna_badge": "yellow",
+      "urutan": 11
+    },
+    {
+      "nama": "Perubahan Indikator / Target",
+      "kategori": "Perubahan",
+      "warna_badge": "red",
+      "urutan": 12
+    },
+    {
+      "nama": "Perubahan Pagu",
+      "kategori": "Perubahan",
+      "warna_badge": "red",
+      "urutan": 13
+    },
+    {
+      "nama": "Perubahan Program/Kegiatan/Subkegiatan",
+      "kategori": "Perubahan",
+      "warna_badge": "red",
+      "urutan": 14
+    },
+    {
+      "nama": "Arahan Pimpinan",
+      "kategori": "Pimpinan",
+      "warna_badge": "violet",
+      "urutan": 15
+    },
+    {
+      "nama": "Surat Masuk/Keluar / Nota Dinas",
+      "kategori": "Surat",
+      "warna_badge": "sky",
+      "urutan": 16
+    },
+    {
+      "nama": "Surat Usulan",
+      "kategori": "Surat",
+      "warna_badge": "sky",
+      "urutan": 17
+    },
+    {
+      "nama": "Surat Tanggapan / Balasan",
+      "kategori": "Surat",
+      "warna_badge": "sky",
+      "urutan": 18
+    },
+    {
+      "nama": "Hasil Evaluasi Provinsi/Kemendagri",
+      "kategori": "Evaluasi",
+      "warna_badge": "amber",
+      "urutan": 19
+    },
+    {
+      "nama": "Penetapan Dokumen",
+      "kategori": "Penetapan",
+      "warna_badge": "green",
+      "urutan": 20
+    },
+    {
+      "nama": "Kejadian Penting Lainnya",
+      "kategori": "Lainnya",
+      "warna_badge": "gray",
+      "urutan": 21
+    }
+  ],
+  "CONTOH_URAIAN_BY_JENIS": {
+    "BELANJA PEGAWAI": [
+      [
+        "Penyediaan Gaji dan Tunjangan ASN",
+        "Gaji Pokok PNS dan Tunjangan Keluarga Jan - Des"
+      ],
+      [
+        "Tambahan Penghasilan Pegawai (TPP)",
+        "TPP Berdasarkan Beban Kerja dan Prestasi Kerja ASN"
+      ],
+      [
+        "Penyediaan Gaji dan Tunjangan PPPK",
+        "Gaji Pokok dan Tunjangan PPPK Formasi Terakhir"
+      ],
+      [
+        "Insentif Pemungutan Pajak dan Retribusi Daerah",
+        "Insentif Petugas Pemungut Pajak Daerah"
+      ],
+      [
+        "Penyediaan Tunjangan Profesi Guru",
+        "Tunjangan Sertifikasi / TPG Guru Terakreditasi"
+      ]
+    ],
+    "DANA TRANSFER": [
+      [
+        "Pengelolaan Dana BOS Reguler",
+        "Penyediaan Operasional Sekolah dan Bahan Ajar Siswa"
+      ],
+      [
+        "Bantuan Operasional Kesehatan (BOK)",
+        "Operasional Pelayanan Kesehatan Dasar di Puskesmas"
+      ],
+      [
+        "Pemanfaatan DBHCHT untuk Pelayanan Publik",
+        "Pengadaan Alat Kesehatan & Pembinaan Buruh Pabrik Rokok"
+      ],
+      [
+        "Penyelenggaraan DAK Fisik Bidang Infrastruktur",
+        "Rehabilitasi Saluran Drainase dan Jalan Lingkungan"
+      ],
+      [
+        "Fasilitasi Kegiatan TMMD",
+        "Karya Bakti TNI Manunggal Membangun Desa / Kelurahan"
+      ]
+    ],
+    "HARUS DIAKOMODIR KELURAHAN": [
+      [
+        "Fasilitasi Operasional Lembaga Kemasyarakatan Kelurahan",
+        "Bantuan Operasional RT, RW, dan LPMK"
+      ],
+      [
+        "Jaminan Keselamatan Kerja Pengurus RT/RW",
+        "Iuran BPJS Ketenagakerjaan (JKK & JKM) Pengurus RT/RW"
+      ],
+      [
+        "Pencegahan dan Penurunan Stunting Terintegrasi",
+        "Penyelenggaraan Rembug Stunting dan Pemberian PMT Balita"
+      ],
+      [
+        "Strategi Komunikasi Perubahan Perilaku (Strakom)",
+        "Penyuluhan Pola Hidup Sehat dan Sosialisasi Gizi"
+      ]
+    ],
+    "PRIORITAS DAN TUPOKSI": [
+      [
+        "Pembangunan & Pemeliharaan Sarana Prasarana Prioritas",
+        "Peningkatan Mutu Jalan Kota & Fasilitas Penunjang"
+      ],
+      [
+        "Pengembangan Sistem Informasi dan Digitalisasi Daerah",
+        "Pengembangan Aplikasi Layanan Publik Kota Tegal"
+      ],
+      [
+        "Percepatan Pengentasan Kemiskinan Ekstrem",
+        "Bantuan Pemberdayaan Usaha Ekonomi Produktif"
+      ],
+      [
+        "Peningkatan Mutu Pelayanan Publik Daerah",
+        "Penyediaan Fasilitas Ramah Disabilitas dan Anak"
+      ]
+    ],
+    "LAIN - LAIN": [
+      [
+        "Pengadaan Jasa Kebersihan dan Keamanan Kantor",
+        "Biaya Outsourcing Tenaga Pengamanan dan Cleaning Service"
+      ],
+      [
+        "Fasilitasi Penyelenggaraan Musrenbang Daerah",
+        "Penyelenggaraan Musrenbang RKPD Tingkat Kota dan Kecamatan"
+      ],
+      [
+        "Penyediaan Kebutuhan Langganan Daya dan Jasa",
+        "Biaya Listrik, Air, dan Jaringan Internet Perkantoran"
+      ],
+      [
+        "Bantuan Keuangan kepada Partai Politik",
+        "Bantuan Keuangan Parpol Peraih Kursi DPRD"
+      ],
+      [
+        "Penyediaan Biaya Perjalanan Dinas Koordinasi",
+        "SPPD Koordinasi Teknis ke Provinsi dan Kementerian"
+      ]
+    ]
+  },
+  "TAGS_OPTIONS": [
+    "#PaguIndikatif2027",
+    "#PrioritasDaerah",
+    "#MandatorySpending",
+    "#DinasPendidikan",
+    "#DinasKesehatan",
+    "#InfrastrukturKota",
+    "#DAU",
+    "#DAK",
+    "#DBHCHT",
+    "#KelurahanMaju",
+    "#Stunting",
+    "#SPPD",
+    "#Operasional"
+  ]
+}

@@ -1,5 +1,5 @@
 use crate::{
-    AppState, db, drive,
+    AppState, db, drive, sqlx,
     web::{Error, ResponseResult, Upload},
 };
 use axum::{
@@ -156,6 +156,9 @@ pub fn parse_agenda(text: &str, today: NaiveDate) -> Result<NaiveDate, String> {
     )
 }
 pub async fn webhook(s: &AppState, input: Value, headers: &HeaderMap) -> ResponseResult {
+    if s.config.wa_mode != "gateway" {
+        return Err(Error::missing());
+    }
     if !s.config.wa_user.is_empty() || !s.config.wa_password.is_empty() {
         let expected = format!("{}:{}", s.config.wa_user, s.config.wa_password);
         let actual = headers
@@ -172,6 +175,16 @@ pub async fn webhook(s: &AppState, input: Value, headers: &HeaderMap) -> Respons
                 .into_response());
         }
     }
+    handle_message(s, input, headers, None).await
+}
+
+/// Called only by the authenticated library event stream or the gateway wrapper.
+pub(crate) async fn handle_message(
+    s: &AppState,
+    input: Value,
+    headers: &HeaderMap,
+    native: Option<&whatsapp_rust::bot::MessageContext>,
+) -> ResponseResult {
     if !input.is_object() {
         return Err(Error::bad("Payload harus berupa objek JSON"));
     }
@@ -253,7 +266,7 @@ pub async fn webhook(s: &AppState, input: Value, headers: &HeaderMap) -> Respons
     } else {
         db::text(&input, "device_id")
     };
-    let processed = process(s, payload, &clean, device, headers, &mut session).await;
+    let processed = process(s, payload, &clean, device, headers, &mut session, native).await;
     let (key, result) = match processed {
         Ok(v) => v,
         Err(e) => {
@@ -267,7 +280,18 @@ pub async fn webhook(s: &AppState, input: Value, headers: &HeaderMap) -> Respons
     let delivery = if reply.is_empty() {
         Value::Null
     } else {
-        send(s, phone, reply, device).await
+        if let Some(ctx) = native {
+            let sent = match tokio::time::timeout(Duration::from_secs(30), ctx.reply(reply)).await {
+                Ok(Ok(_)) => true,
+                _ => {
+                    tracing::warn!("Pengiriman balasan WhatsApp langsung gagal");
+                    false
+                }
+            };
+            json!({"success":sent,"http_code":0})
+        } else {
+            send(s, phone, reply, device).await
+        }
     };
     let mut response = json!({"status":"success","message":"Webhook diterima","event":input["event"],"timestamp":db::now().format("%Y-%m-%d %H:%M:%S").to_string()});
     let legacy_key = match key {
@@ -325,6 +349,7 @@ async fn process(
     device: &str,
     h: &HeaderMap,
     session: &mut SenderSession,
+    native: Option<&whatsapp_rust::bot::MessageContext>,
 ) -> Result<(&'static str, Value), Error> {
     let text = first(p, &["body", "caption", "text"]);
     let search = command(text, "simetri-cari").is_some();
@@ -375,7 +400,13 @@ async fn process(
     let mut files = if quoted_cached {
         Vec::new()
     } else {
-        extract_media(s, p, phone, device).await?
+        if let Some(ctx) = native {
+            crate::whatsapp::extract_media(ctx)
+                .await
+                .map_err(Error::from)?
+        } else {
+            extract_media(s, p, phone, device).await?
+        }
     };
     if kejadian {
         let docs=db::rows(&s.pool,&format!("SELECT d.* FROM dokumen_perencanaans d WHERE {} ORDER BY d.is_default DESC,d.id DESC",db::DOCUMENT_SCOPE),json!({"role":user["role"],"opd_id":user["opd_id"]})).await?;

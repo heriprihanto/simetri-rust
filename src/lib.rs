@@ -4,8 +4,10 @@ pub mod config;
 pub mod db;
 pub mod drive;
 pub mod messaging;
+pub mod sqlx;
 pub mod views;
 pub mod web;
+pub mod whatsapp;
 
 use config::Config;
 use sqlx::PgPool;
@@ -42,6 +44,7 @@ pub struct Inner {
     pub templates: minijinja::Environment<'static>,
     pub http: reqwest::Client,
     pub wa: Mutex<messaging::Sessions>,
+    pub whatsapp: whatsapp::WhatsApp,
     pub drive_token: Mutex<Option<(String, i64)>>,
 }
 impl std::ops::Deref for AppState {
@@ -69,6 +72,7 @@ impl AppState {
                 .timeout(std::time::Duration::from_secs(60))
                 .build()?,
             wa: Mutex::new(Default::default()),
+            whatsapp: Default::default(),
             drive_token: Mutex::new(None),
         })))
     }

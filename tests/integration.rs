@@ -5,7 +5,7 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use simetri_rust::{AppState, auth, config::Config, db};
+use simetri_rust::{AppState, auth, config::Config, db, sqlx};
 use std::process::{Child, Command, Stdio};
 use tower::ServiceExt;
 
@@ -219,7 +219,7 @@ async fn end_to_end_native_rust_with_isolated_postgres() {
     let n = token(&config, &no_opd);
     let state = AppState::new(config.clone(), pool.clone()).unwrap();
     let app = simetri_rust::router(state.clone());
-    for path in ["/healthz", "/readyz", "/login", "/api/whatsapp"] {
+    for path in ["/healthz", "/readyz", "/login"] {
         let (status, _, body) = request(&app, "GET", path, None, "", false).await;
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
     }
@@ -230,6 +230,7 @@ async fn end_to_end_native_rust_with_isolated_postgres() {
         "/agenda?bulan=2026-12",
         "/admin/users",
         "/admin/audit",
+        "/admin/whatsapp",
         "/pagu",
         "/pagu/opd/1",
         "/chatbot",
@@ -242,6 +243,71 @@ async fn end_to_end_native_rust_with_isolated_postgres() {
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
         assert!(!body.is_empty());
     }
+    // Native mode closes the legacy webhook, including forged authorized senders.
+    for method in ["GET", "POST"] {
+        assert_eq!(
+            request(&app, method, "/api/whatsapp", None, "{}", false)
+                .await
+                .0,
+            StatusCode::NOT_FOUND
+        );
+    }
+    for path in [
+        "/admin/whatsapp",
+        "/admin/whatsapp/status",
+        "/admin/whatsapp/qr",
+    ] {
+        assert_eq!(
+            request(&app, "GET", path, Some(&b), "", false).await.0,
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(
+            request(&app, "GET", path, None, "", false).await.0,
+            StatusCode::SEE_OTHER
+        );
+    }
+    let (status, headers, body) =
+        request(&app, "GET", "/admin/whatsapp/status", Some(&a), "", false).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CACHE_CONTROL], "private, no-store");
+    let snapshot: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(snapshot["mode"], "native");
+    assert_eq!(snapshot["phase"], "stopped");
+    assert_eq!(snapshot["qr_available"], false);
+    assert_eq!(
+        request(&app, "GET", "/admin/whatsapp/qr", Some(&a), "", false)
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    for action in ["start", "stop", "logout"] {
+        assert_eq!(
+            request(
+                &app,
+                "POST",
+                &format!("/admin/whatsapp/{action}"),
+                Some(&a),
+                "action_token=forged",
+                false
+            )
+            .await
+            .0,
+            StatusCode::FORBIDDEN
+        );
+    }
+    assert_eq!(
+        request(
+            &app,
+            "POST",
+            "/admin/whatsapp/stop",
+            Some(&a),
+            &format!("action_token={}", state.whatsapp.action_token),
+            false
+        )
+        .await
+        .0,
+        StatusCode::SEE_OTHER
+    );
     for path in [
         format!("/kronologi/form/{}", k["id"]),
         format!("/kronologi/detail/{}", k["id"]),
@@ -684,7 +750,15 @@ async fn google_drive_gemini_whatsapp_work_against_local_mocks() {
     config.google_id = "mock-client".into();
     config.google_secret = "mock-secret".into();
     config.wa_url = format!("{base}/send/message");
+    config.wa_mode = "gateway".into();
     config.gemini_key = "mock-gemini".into();
+    // Never read a developer's real service account in the failed-upload case.
+    config.service_account = _pg
+        ._dir
+        .path()
+        .join("missing-service-account.json")
+        .to_string_lossy()
+        .into_owned();
     config.validate().unwrap();
     let endpoints = ServiceEndpoints {
         oauth_authorize: format!("{base}/authorize"),

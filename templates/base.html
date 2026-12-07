@@ -74,7 +74,7 @@
       {% endfor %}
       {% if user and user.is_admin %}
       <div class="sidebar-label">ADMINISTRASI</div>
-      {% for href, icon, label in [('/admin/users', 'users', 'Manajemen Pengguna'), ('/admin/audit', 'activity', 'Audit Trail')] %}
+      {% for href, icon, label in [('/admin/users', 'users', 'Manajemen Pengguna'), ('/admin/whatsapp', 'message-circle', 'WhatsApp'), ('/admin/audit', 'activity', 'Audit Trail')] %}
       <a href="{{ root_path }}{{ href }}" title="{{ label }}" {% if request.url.path.startswith(href) or request.url.path.startswith(root_path + href) %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i><span>{{ label }}</span></a>
       {% endfor %}
       {% endif %}
@@ -103,7 +103,7 @@
     {% for href, icon, label in [('/kronologi', 'git-branch', 'Kronologi'), ('/arsip', 'archive', 'Arsip'), ('/agenda', 'calendar-days', 'Agenda'), ('/pagu', 'calculator', 'Pagu'), ('/dokumen', 'files', 'Dokumen'), ('/chatbot', 'bot', 'Chat')] %}
     <a href="{{ root_path }}{{ href }}" {% if request.url.path.startswith(href) or request.url.path.startswith(root_path + href) %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i><span>{{ label }}</span></a>
     {% endfor %}
-    {% if user and user.is_admin %}<a href="{{ root_path }}/admin/users" {% if request.url.path.startswith('/admin') or request.url.path.startswith(root_path + '/admin') %}aria-current="page"{% endif %}><i data-lucide="shield"></i><span>Admin</span></a><a href="{{ root_path }}/admin/audit" {% if request.url.path.startswith('/admin/audit') or request.url.path.startswith(root_path + '/admin/audit') %}aria-current="page"{% endif %}><i data-lucide="activity"></i><span>Audit</span></a>{% endif %}
+    {% if user and user.is_admin %}<a href="{{ root_path }}/admin/users" {% if request.url.path.startswith('/admin') or request.url.path.startswith(root_path + '/admin') %}aria-current="page"{% endif %}><i data-lucide="shield"></i><span>Admin</span></a><a href="{{ root_path }}/admin/whatsapp" {% if request.url.path.startswith('/admin/whatsapp') or request.url.path.startswith(root_path + '/admin/whatsapp') %}aria-current="page"{% endif %}><i data-lucide="message-circle"></i><span>WhatsApp</span></a><a href="{{ root_path }}/admin/audit" {% if request.url.path.startswith('/admin/audit') or request.url.path.startswith(root_path + '/admin/audit') %}aria-current="page"{% endif %}><i data-lucide="activity"></i><span>Audit</span></a>{% endif %}
   </nav>
 
   <!-- Main Content Area -->

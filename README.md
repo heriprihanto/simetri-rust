@@ -6,7 +6,7 @@ Template, CSS, JavaScript, rute halaman, form HTMX, serta nama tabel/kolom mengi
 
 ## Menjalankan
 
-Prasyarat: Rust/Cargo, linker C, dan PostgreSQL. Jalankan dari folder ini agar lokasi template, aset, dan `.env` benar.
+Prasyarat: Rust/Cargo minimal 1.95, linker C, CMake, dan PostgreSQL. SQLite untuk sesi WhatsApp dibundel saat kompilasi. Jalankan dari folder ini agar lokasi template, aset, dan `.env` benar.
 
 ```bash
 cd simetri-rust
@@ -46,7 +46,23 @@ Upload Drive menggunakan service account, mendukung Shared Drive, dan mengikuti 
 
 ## WhatsApp
 
-URL webhook: `POST http://localhost:8001/api/whatsapp`. Payload gateway mengikuti aplikasi asal:
+Mode bawaan adalah `native`: `whatsapp-rust` 0.8.0 berjalan di proses SIMETRI yang sama, menggunakan runtime Tokio yang sama. Node.js, gateway terpisah, dan REST API WhatsApp eksternal tidak diperlukan. Pesan dan media diakses langsung melalui koneksi WhatsApp Web. Riwayat chat tidak diimpor ke SIMETRI.
+
+```dotenv
+WA_MODE=native
+WA_SESSION_DIR=data/whatsapp
+WA_DEVICE_ID=Simetri
+```
+
+Jalankan ulang aplikasi, login sebagai admin, lalu buka **Admin → WhatsApp** (`/admin/whatsapp`). Pindai QR melalui **WhatsApp → Perangkat tertaut → Tautkan perangkat**. QR diperbarui otomatis dan hanya tersedia bagi admin; gambar dibuat lokal tanpa layanan QR eksternal. Setelah status terhubung, kirim perintah dari nomor pengguna aktif yang terdaftar. Nomor bot sendiri dan pesan grup diabaikan. Identitas LID dipetakan ke nomor telepon melalui metadata/pemetaan library; LID yang belum terpetakan diabaikan.
+
+Sesi pairing dan kunci enkripsi disimpan di `WA_SESSION_DIR/session.db` dan dipakai kembali setelah restart. Direktori diberi izin `0700` pada Unix dan dikunci agar tidak dipakai dua proses secara bersamaan. Jalankan satu proses untuk satu sesi WhatsApp. Direktori bawaan dikecualikan dari Git; lokasi khusus juga harus berada di luar aset publik dan repositori. Lindungi cadangannya seperti kredensial akun. Sesi gateway lama tidak diimpor; lakukan pairing baru.
+
+Tombol **Hubungkan ulang** memulai ulang koneksi. **Hentikan koneksi** menghentikannya sampai dimulai melalui halaman admin atau aplikasi direstart. **Lepaskan perangkat** mencoba unlink pada server lalu menghapus sesi lokal setelah library melepaskan penyimpanannya. Bila server tidak dapat dijangkau, hapus juga perangkat melalui ponsel. Pairing berikutnya memerlukan QR baru. `WA_MODE=disabled` menonaktifkan WhatsApp.
+
+Library ini merupakan klien tidak resmi. Perubahan protokol dapat memerlukan pembaruan dependensi; penggunaan dapat berisiko pembatasan akun. Referensi: [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust).
+
+Untuk migrasi sementara, `WA_MODE=gateway` tetap mendukung integrasi lama. Hanya mode ini yang membuka webhook `POST http://localhost:8001/api/whatsapp`; pada mode native/disabled endpoint tersebut mengembalikan 404. Payload gateway mengikuti aplikasi asal:
 
 ```json
 {"event":"message","device_id":"Simetri","payload":{"id":"pesan-unik","from":"6281234567890@s.whatsapp.net","body":"simetri-cari \"rapat RKPD\"","is_from_me":false}}
@@ -65,7 +81,7 @@ ubah perihal: Undangan rapat koordinasi
 
 Nomor pengirim harus cocok penuh setelah normalisasi dengan nomor pengguna aktif. Nomor yang dipakai lebih dari satu akun ditolak. Pesan grup dan pesan bot sendiri diabaikan. Pencarian memperlakukan `%`/`_` sebagai karakter biasa.
 
-Jika `WA_GATEWAY_USER`/`WA_GATEWAY_PASSWORD` diisi, Basic Auth **wajib** pada webhook; ini memperketat pemeriksaan aplikasi asal yang hanya memvalidasi header bila header dikirim. Pengiriman balasan menggunakan endpoint dan perangkat yang dikonfigurasi. Media lokal dibatasi pada `WA_MEDIA_DIR`; media HTTP harus berasal dari origin gateway pada `WA_API_URL`, tanpa redirect. Media dari WhatsApp yang memerlukan unduhan diproses melalui API download gateway.
+Khusus mode gateway: jika `WA_GATEWAY_USER`/`WA_GATEWAY_PASSWORD` diisi, Basic Auth **wajib** pada webhook. Pengiriman balasan menggunakan `WA_API_URL` dan perangkat yang dikonfigurasi. Media lokal dibatasi pada `WA_MEDIA_DIR`; media HTTP harus berasal dari origin gateway pada `WA_API_URL`, tanpa redirect. Media dari WhatsApp yang memerlukan unduhan diproses melalui API download gateway. Variabel gateway tersebut tidak dipakai pada mode native.
 
 Sesi 120 detik dan deduplikasi pesan 1 jam disimpan di memori, sehingga gunakan satu proses aplikasi untuk alur WhatsApp. Restart menghapus sesi tersebut. Sesi media dibatasi 10 berkas/50 MiB per pengirim. Respons webhook memakai ringkasan `search`, `agenda`, `archive`, atau `kejadian`, tanpa menyertakan isi hasil pencarian atau balasan. Isi balasan dikirim hanya ke nomor WhatsApp penerima. Balasan gateway yang gagal dicatat pada respons webhook; pesan sudah diproses dan tidak mengulang mutasi database hanya karena pengiriman balasan gagal.
 
@@ -77,7 +93,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-Suite terdiri dari 7 tes dasar dan 2 tes integrasi yang memeriksa halaman/form, CRUD, pembatasan akses, nominal uang, prefix deployment, OAuth, upload/rollback Drive, Gemini, serta alur WhatsApp melalui server tiruan.
+Suite memeriksa halaman/form, CRUD, pembatasan akses, nominal uang, prefix deployment, OAuth, upload/rollback Drive, Gemini, serta alur WhatsApp melalui server tiruan. Tes tambahan memeriksa adapter pesan native (caption, kutipan, terusan), kedaluwarsa QR, persistensi sesi SQLite tanpa koneksi WhatsApp, akses admin, token tindakan, dan penutupan webhook pada mode native. Pairing dan kirim-terima pesan riil memerlukan nomor uji serta koneksi WhatsApp dan tidak dijalankan oleh suite otomatis.
 
 Tes integrasi memerlukan executable `initdb` dan `postgres` pada PATH. Tes membuat cluster PostgreSQL sementara di `/tmp`, memakai socket Unix, dan menghapusnya setelah selesai. Tes tidak membaca `.env` atau menghubungi database produksi. Login Google/Drive/Gemini dengan kredensial riil perlu diperiksa pada lingkungan staging sebelum pengalihan layanan.
 
@@ -90,5 +106,7 @@ cargo build --release --locked
 ```
 
 Gunakan contoh `deploy/simetri-rust.service` dan `deploy/nginx.conf`, lalu sesuaikan user, direktori, dan konfigurasi server. Deploy memerlukan direktori `templates`, `static`, `.env`, serta kredensial Drive di samping binary. Untuk HTTPS, isi `SERVER_URL`, `ROOT_PATH`, `COOKIE_SECURE=true`, `SECRET_KEY` tetap minimal 32 karakter, dan callback Google yang sesuai URL publik.
+
+Unit systemd membuat `/var/lib/simetri-rust` sebagai direktori tulis dengan izin `0700` dan menetapkan `WA_SESSION_DIR=/var/lib/simetri-rust/whatsapp`. Bila `.env` menetapkan `WA_SESSION_DIR`, sesuaikan dengan lokasi tersebut; lokasi lain memerlukan penyesuaian `ReadWritePaths`. Direktori aplikasi tetap hanya-baca. Tidak ada service gateway tambahan untuk mode native.
 
 Generator data demonstrasi pagu hanya tersedia bagi admin dengan `ENABLE_DEMO_SEED=true`, menambah 150 baris bertanda `#DEMO`, dan tidak menghapus data lama. Gunakan hanya pada database uji. Master OPD dan kategori belanja mengikuti data referensi organisasi dan tidak dibuat-buat oleh inisialisasi.

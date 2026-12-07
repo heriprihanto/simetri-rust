@@ -6,4 +6,5 @@
 .env
 /secrets
 /uploads
+/data/whatsapp/
 *.log

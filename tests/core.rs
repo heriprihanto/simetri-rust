@@ -67,6 +67,13 @@ fn signed_tokens_reject_tampering_expiry_and_wrong_key() {
 }
 #[test]
 fn whatsapp_commands_phone_matching_and_literal_search() {
+    let mut config = Config::development();
+    assert_eq!(config.wa_mode, "native");
+    config.wa_mode = "unknown".into();
+    assert!(config.validate().is_err());
+    config.wa_mode = "native".into();
+    config.wa_session_dir.clear();
+    assert!(config.validate().is_err());
     for p in [
         "081234567890",
         "+6281234567890",

@@ -22,6 +22,8 @@ pub struct Config {
     pub gemini_key: String,
     pub gemini_model: String,
     pub wa_url: String,
+    pub wa_mode: String,
+    pub wa_session_dir: String,
     pub wa_device: String,
     pub wa_user: String,
     pub wa_password: String,
@@ -59,6 +61,8 @@ impl Config {
         c.gemini_key = env_or("GEMINI_API_KEY", "");
         c.gemini_model = env_or("GEMINI_MODEL", &c.gemini_model);
         c.wa_url = env_or("WA_API_URL", &c.wa_url);
+        c.wa_mode = env_or("WA_MODE", &c.wa_mode);
+        c.wa_session_dir = env_or("WA_SESSION_DIR", &c.wa_session_dir);
         c.wa_device = env_or("WA_DEVICE_ID", &c.wa_device);
         c.wa_user = env_or("WA_GATEWAY_USER", "");
         c.wa_password = env_or("WA_GATEWAY_PASSWORD", "");
@@ -113,6 +117,8 @@ impl Config {
             gemini_key: String::new(),
             gemini_model: "gemini-3.5-flash".into(),
             wa_url: "http://localhost:3000/send/message".into(),
+            wa_mode: "native".into(),
+            wa_session_dir: "data/whatsapp".into(),
             wa_device: "Simetri".into(),
             wa_user: String::new(),
             wa_password: String::new(),
@@ -122,6 +128,12 @@ impl Config {
     }
 
     pub fn validate(&mut self) -> Result<()> {
+        if !matches!(self.wa_mode.as_str(), "native" | "gateway" | "disabled") {
+            bail!("WA_MODE harus native, gateway, atau disabled");
+        }
+        if self.wa_mode == "native" && self.wa_session_dir.trim().is_empty() {
+            bail!("WA_SESSION_DIR wajib diisi untuk mode native");
+        }
         let public = Url::parse(&self.server_url).context("SERVER_URL tidak valid")?;
         if !matches!(public.scheme(), "http" | "https")
             || public.host_str().is_none()

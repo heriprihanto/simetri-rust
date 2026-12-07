@@ -17,6 +17,10 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadOnlyPaths=/opt/simetri-rust
+StateDirectory=simetri-rust
+StateDirectoryMode=0700
+Environment=WA_SESSION_DIR=/var/lib/simetri-rust/whatsapp
+ReadWritePaths=/var/lib/simetri-rust
 
 [Install]
 WantedBy=multi-user.target

@@ -1,6 +1,6 @@
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    use simetri_rust::{AppState, config::Config, db};
+    use simetri_rust::{AppState, config::Config, db, sqlx};
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -24,13 +24,23 @@ async fn main() -> anyhow::Result<()> {
     let address = format!("{}:{}", config.host, config.port);
     let state = AppState::new(config, pool)?;
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    if state.config.wa_mode == "native"
+        && let Err(error) = state.whatsapp.start(&state).await
+    {
+        tracing::error!(%error, "WhatsApp belum dapat dimulai; coba melalui halaman admin");
+    }
     tracing::info!(%address, "SIMETRI Rust siap");
-    axum::serve(
+    let result = axum::serve(
         listener,
-        simetri_rust::router(state).into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        simetri_rust::router(state.clone())
+            .into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .with_graceful_shutdown(shutdown_signal())
-    .await?;
+    .await;
+    if let Err(error) = state.whatsapp.stop().await {
+        tracing::warn!(%error, "Shutdown WhatsApp belum selesai");
+    }
+    result?;
     Ok(())
 }
 

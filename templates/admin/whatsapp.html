@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6 max-w-3xl mx-auto">
+  <div class="page-heading pb-4 border-b border-slate-200 dark:border-slate-800">
+    <h1 class="text-2xl font-black text-slate-900 dark:text-white">WhatsApp SIMETRI</h1>
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Hubungkan nomor WhatsApp untuk menerima perintah dan mengirim balasan dari SIMETRI.</p>
+  </div>
+  <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+    <div role="status" aria-live="polite">
+      <p class="font-semibold" id="wa-status">Memeriksa koneksi…</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" id="wa-phone"></p>
+    </div>
+    {% if wa_mode == 'native' %}
+    <div id="wa-pairing" hidden>
+      <p class="text-sm mb-4">Buka WhatsApp di ponsel, pilih <strong>Perangkat tertaut → Tautkan perangkat</strong>, lalu pindai kode ini.</p>
+      <img id="wa-qr" alt="Kode QR untuk menautkan WhatsApp SIMETRI" width="320" height="320" class="max-w-full bg-white rounded-xl" hidden>
+      <p class="text-sm text-slate-500 mt-3" id="wa-expiry"></p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {% for action, label in [('start','Hubungkan ulang'),('stop','Hentikan koneksi'),('logout','Lepaskan perangkat')] %}
+      <form method="post" action="{{ root_path }}/admin/whatsapp/{{ action }}" data-wa-action="{{ action }}">
+        <input type="hidden" name="action_token" value="{{ action_token }}">
+        <button type="submit" class="min-h-11 px-4 py-2 rounded-xl font-semibold text-sm border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">{{ label }}</button>
+      </form>
+      {% endfor %}
+    </div>
+    <p class="text-sm text-slate-500 dark:text-slate-400">Sesi tersimpan untuk tersambung kembali setelah aplikasi dimulai ulang. Melepaskan perangkat menghapus sesi lokal. Jika perangkat masih tercantum di ponsel, lepaskan juga melalui menu Perangkat tertaut.</p>
+    {% else %}
+    <p class="text-sm">Koneksi langsung belum aktif. Hubungi pengelola server untuk mengaktifkannya.</p>
+    {% endif %}
+    <p id="wa-error" role="alert" class="text-sm text-red-600" hidden></p>
+  </div>
+  <p class="text-sm text-slate-500 dark:text-slate-400">Perintah hanya diproses untuk nomor pengguna aktif yang terdaftar di SIMETRI. Pesan grup dan pesan dari nomor bot sendiri diabaikan.</p>
+  <a href="{{ root_path }}/admin/users" class="inline-flex items-center min-h-11 text-sm font-semibold hover:underline">Kelola nomor pengguna →</a>
+</div>
+<script>
+(() => {
+  const root = {{ root_path|tojson }};
+  const status = document.getElementById('wa-status');
+  const error = document.getElementById('wa-error');
+  const image = document.getElementById('wa-qr');
+  let revision = null;
+  const labels = {stopped:'Koneksi dihentikan',connecting:'Menghubungkan ke WhatsApp…',pairing:'Menunggu pemindaian QR',connected:'WhatsApp terhubung',reconnecting:'Menghubungkan kembali…',logged_out:'Perangkat telah dilepaskan. Hubungkan ulang untuk pairing.',gateway:'Menggunakan gateway eksternal',disabled:'WhatsApp dinonaktifkan'};
+  async function refresh() {
+    try {
+      const response = await fetch(root + '/admin/whatsapp/status', {cache:'no-store', headers:{Accept:'application/json'}});
+      if (!response.ok || response.redirected) throw new Error('Status tidak dapat dimuat. Pastikan Anda masih login sebagai admin.');
+      const data = await response.json();
+      status.textContent = labels[data.phase] || 'Status koneksi belum tersedia';
+      document.getElementById('wa-phone').textContent = data.phone ? 'Nomor: +' + data.phone : '';
+      if (image) {
+        document.getElementById('wa-pairing').hidden = !data.qr_available;
+        image.hidden = !data.qr_available;
+        if (data.qr_available && revision !== data.qr_revision) {
+          revision = data.qr_revision;
+          image.src = root + '/admin/whatsapp/qr?v=' + Date.now();
+        }
+        document.getElementById('wa-expiry').textContent = 'Kode berlaku ' + data.qr_seconds + ' detik. Kode baru akan muncul otomatis.';
+      }
+    } catch (e) { status.textContent = e.message; }
+    window.setTimeout(refresh, 3000);
+  }
+  if (image) image.addEventListener('error', () => { image.hidden = true; revision = null; });
+  for (const form of document.querySelectorAll('[data-wa-action]')) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (form.dataset.waAction === 'logout' && !window.confirm('Lepaskan perangkat dan hapus sesi WhatsApp lokal?')) return;
+      const buttons = document.querySelectorAll('[data-wa-action] button');
+      buttons.forEach(button => { button.disabled = true; });
+      error.hidden = true;
+      try {
+        const response = await fetch(form.action, {method:'POST', body:new URLSearchParams(new FormData(form))});
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.reply || 'Permintaan gagal diproses');
+        }
+        window.location.reload();
+      } catch (e) { error.textContent = e.message; error.hidden = false; }
+      finally { buttons.forEach(button => { button.disabled = false; }); }
+    });
+  }
+  refresh();
+})();
+</script>
+{% endblock %}

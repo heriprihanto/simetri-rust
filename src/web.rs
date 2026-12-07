@@ -1,4 +1,4 @@
-use crate::{AppState, auth, db, views};
+use crate::{AppState, auth, db, sqlx, views};
 use axum::{
     Json,
     body::Body,
@@ -234,10 +234,20 @@ fn page_response(
 }
 
 pub async fn dispatch(State(state): State<AppState>, request: Request<Body>) -> Response {
-    match dispatch_inner(state, request).await {
+    let private_whatsapp = request.uri().path().contains("/admin/whatsapp");
+    let mut response = match dispatch_inner(state, request).await {
         Ok(r) => r,
         Err(e) => e.into_response(),
+    };
+    if private_whatsapp {
+        response
+            .headers_mut()
+            .insert(header::CACHE_CONTROL, "private, no-store".parse().unwrap());
+        response
+            .headers_mut()
+            .insert(header::X_CONTENT_TYPE_OPTIONS, "nosniff".parse().unwrap());
     }
+    response
 }
 async fn dispatch_inner(state: AppState, request: Request) -> ResponseResult {
     let method = request.method().clone();
@@ -272,6 +282,9 @@ async fn dispatch_inner(state: AppState, request: Request) -> ResponseResult {
         return Ok(Json(json!({"status":"ok"})).into_response());
     }
     if path == "/api/whatsapp" {
+        if state.config.wa_mode != "gateway" {
+            return Err(Error::missing());
+        }
         if method == Method::GET {
             return Ok(
                 Json(json!({"status":"ok","message":"SIMETRI WhatsApp webhook aktif"}))
@@ -317,6 +330,62 @@ async fn dispatch_inner(state: AppState, request: Request) -> ResponseResult {
         }
         return Ok(response);
     };
+    if path == "/admin/whatsapp" || path.starts_with("/admin/whatsapp/") {
+        admin(&user)?;
+        if method == Method::GET {
+            return match path {
+                "/admin/whatsapp" => page_response(
+                    &state,
+                    "admin/whatsapp.html",
+                    json!({"user":user,"wa_mode":state.config.wa_mode,"action_token":state.whatsapp.action_token}),
+                    path,
+                    &query,
+                ),
+                "/admin/whatsapp/status" => {
+                    Ok(Json(state.whatsapp.snapshot(&state.config.wa_mode).await).into_response())
+                }
+                "/admin/whatsapp/qr" => match state.whatsapp.qr_svg().await? {
+                    Some(svg) => {
+                        Ok(([(header::CONTENT_TYPE, "image/svg+xml")], svg).into_response())
+                    }
+                    None => Err(Error::missing()),
+                },
+                _ => Err(Error::missing()),
+            };
+        }
+        if method != Method::POST {
+            return Ok(StatusCode::METHOD_NOT_ALLOWED.into_response());
+        }
+        if state.config.wa_mode != "native" {
+            return Err(Error::bad(
+                "Aktifkan WA_MODE=native untuk mengelola koneksi langsung",
+            ));
+        }
+        if !matches!(
+            path,
+            "/admin/whatsapp/start" | "/admin/whatsapp/stop" | "/admin/whatsapp/logout"
+        ) {
+            return Err(Error::missing());
+        }
+        let form = parse_form(request, &state).await?;
+        use subtle::ConstantTimeEq;
+        if !bool::from(
+            state
+                .whatsapp
+                .action_token
+                .as_bytes()
+                .ct_eq(form.text("action_token").as_bytes()),
+        ) {
+            return Err(Error::forbidden());
+        }
+        match path {
+            "/admin/whatsapp/start" => state.whatsapp.start(&state).await?,
+            "/admin/whatsapp/stop" => state.whatsapp.stop().await?,
+            "/admin/whatsapp/logout" => state.whatsapp.logout(&state).await?,
+            _ => unreachable!(),
+        }
+        return Ok(redirect(&state.config.url("/admin/whatsapp")));
+    }
     if path == "/api/chatbot" {
         if method != Method::POST {
             return Ok(StatusCode::METHOD_NOT_ALLOWED.into_response());
